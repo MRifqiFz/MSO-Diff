@@ -1,0 +1,533 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>MSO-Diff: Tuning-Free Controlled Multi-Subject and Multi-Object Personalization in Text-to-Image Diffusion Models</title>
+
+  <link href="https://fonts.googleapis.com/css?family=Google+Sans|Noto+Sans|Castoro" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bulma@0.9.4/css/bulma.min.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/jpswalsh/academicons@1/css/academicons.min.css">
+
+  <!-- KaTeX for Math Rendering -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.css">
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/contrib/auto-render.min.js"
+    onload="renderMathInElement(document.body, {delimiters: [
+      {left: '$$', right: '$$', display: true},
+      {left: '$', right: '$', display: false}
+    ]});"></script>
+
+  <style>
+    body {
+      font-family: 'Noto Sans', sans-serif;
+    }
+    .publication-title {
+      font-family: 'Google Sans', sans-serif;
+    }
+    .publication-authors {
+      font-family: 'Google Sans', sans-serif;
+    }
+    .publication-authors a {
+      color: hsl(204, 86%, 53%) !important;
+    }
+    .publication-authors a:hover {
+      text-decoration: underline;
+    }
+    .author-block {
+      display: inline-block;
+      margin-right: 6px;
+    }
+    .publication-venue {
+      color: #555;
+      font-weight: bold;
+      margin-top: 6px;
+    }
+    .link-block a {
+      margin-top: 5px;
+      margin-bottom: 5px;
+    }
+    .teaser {
+      font-family: 'Google Sans', sans-serif;
+    }
+    .teaser .hero-body {
+      padding-top: 0;
+      padding-bottom: 3rem;
+    }
+    .footer .icon-link {
+      font-size: 25px;
+      color: #000;
+      margin: 0 6px;
+    }
+    #framework {
+      width: 100%;
+      margin-bottom: 12px;
+    }
+    .qual-grid {
+      display: grid;
+      grid-template-columns: 1.3fr repeat(6, 1fr);
+      gap: 8px;
+      align-items: center;
+      text-align: center;
+      font-size: 0.9rem;
+    }
+    .qual-grid img, .ablation-grid img, .teaser-grid img {
+      width: 100%;
+      aspect-ratio: 1 / 1;
+      object-fit: cover;
+      border-radius: 4px;
+      border: 1px solid #dbdbdb;
+    }
+    .qual-grid img.ref-img, .teaser-grid img.ref-img {
+      object-fit: contain;
+      background: #fff;
+    }
+    .ours-border {
+      border: 2px solid #3273dc !important;
+    }
+    .ablation-grid {
+      display: grid;
+      grid-template-columns: 80px repeat(4, 1fr);
+      gap: 10px;
+      align-items: center;
+      text-align: center;
+      font-size: 0.9rem;
+    }
+    .teaser-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+      text-align: center;
+      margin-bottom: 16px;
+    }
+    table.results-table {
+      font-size: 0.88rem;
+      margin-bottom: 1.5rem;
+    }
+    table.results-table th, table.results-table td {
+      text-align: center !important;
+      vertical-align: middle !important;
+    }
+    table.results-table th:first-child, table.results-table td:first-child {
+      text-align: left !important;
+    }
+    tr.ours-row {
+      background-color: #f0f6ff;
+      font-weight: 600;
+    }
+  </style>
+</head>
+<body>
+
+<section class="hero">
+  <div class="hero-body">
+    <div class="container is-max-desktop">
+      <div class="columns is-centered">
+        <div class="column has-text-centered">
+          <h1 class="title is-1 publication-title">MSO-Diff: Tuning-Free Controlled Multi-Subject and Multi-Object Personalization in Text-to-Image Diffusion Models</h1>
+
+          <div class="is-size-5 publication-authors">
+            <span class="author-block">
+              <a href="https://orcid.org/0009-0004-5391-185X" target="_blank">Muhammad Rifqi Fauzi</a><sup>1</sup>,
+            </span>
+            <span class="author-block">
+              <a href="https://orcid.org/0000-0001-5330-5930" target="_blank">Novanto Yudistira</a><sup>1</sup>,
+            </span>
+            <span class="author-block">
+              <a href="https://orcid.org/0000-0003-4989-8272" target="_blank">Gembong Edhi Setyawan</a><sup>1</sup>,
+            </span>
+            <span class="author-block">
+              <a href="https://orcid.org/0000-0001-8000-3567" target="_blank">Yuta Nakashima</a><sup>2</sup>
+            </span>
+          </div>
+
+          <div class="is-size-5 publication-authors" style="margin-top: 4px;">
+            <span class="author-block"><sup>1</sup>Universitas Brawijaya, Malang, Indonesia</span>
+            <span class="author-block">&nbsp;&nbsp;<sup>2</sup>University of Osaka, Osaka, Japan</span>
+          </div>
+
+          <div class="is-size-5 publication-venue">
+            ACCV 2026
+          </div>
+
+          <div class="column has-text-centered">
+            <div class="publication-links">
+              <!-- Paper PDF Link -->
+              <span class="link-block">
+                <a href="./assets/MSO-Diff_ACCV2026_Paper.pdf" target="_blank"
+                   class="external-link button is-normal is-rounded is-dark">
+                  <span class="icon">
+                    <i class="fas fa-file-pdf"></i>
+                  </span>
+                  <span>Paper</span>
+                </a>
+              </span>
+              <!-- Code Link (Coming Soon) -->
+              <span class="link-block">
+                <a class="external-link button is-normal is-rounded is-dark" disabled>
+                  <span class="icon">
+                    <i class="fab fa-github"></i>
+                  </span>
+                  <span>Code (Soon)</span>
+                </a>
+              </span>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+
+<!-- Begin Teaser -->
+<div>
+  <div class="columns is-centered has-text-centered">
+    <h2 class="title is-3">Controlled Multi-Subject &amp; Multi-Object Personalization</h2>
+  </div>
+  <br>
+  <section class="hero teaser">
+    <div class="container is-max-desktop">
+      <div class="columns is-centered">
+        <div class="column is-four-fifths">
+          <div class="teaser-grid">
+            <div>
+              <img src="./assets/figs/ref_3.png" class="ref-img" alt="Reference Images">
+              <p class="is-size-6 has-text-weight-semibold" style="margin-top:6px;">Reference Concepts</p>
+            </div>
+            <div>
+              <img src="./assets/figs/ablation_msmo_vanilla.png" alt="Vanilla MRSA">
+              <p class="is-size-6 has-text-weight-semibold has-text-danger" style="margin-top:6px;">Vanilla MRSA (Identity Bleeding)</p>
+            </div>
+            <div>
+              <img src="./assets/figs/ablation_msmo_full.png" class="ours-border" alt="MSO-Diff (Ours)">
+              <p class="is-size-6 has-text-weight-semibold has-text-link" style="margin-top:6px;">MSO-Diff (Ours)</p>
+            </div>
+          </div>
+          <p class="has-text-centered is-size-6" style="margin-bottom: 18px;">
+            <i>Target Prompt: “A man wearing a scarf, a woman wearing a hat.”</i>
+          </p>
+          <h2 class="subtitle has-text-justified is-size-6">
+            <p>
+              <b>MSO-Diff</b> excels at generating customized images with multiple human subjects and wearable objects using a single reference image per concept, completely <i>without model fine-tuning or adapter training</i>. By routing reference identities spatially in self-attention (<b>MOSSA</b>) and binding attribute token groups in cross-attention (<b>TGCA</b>), our method prevents cross-subject identity bleeding and accessory swapping.
+            </p>
+          </h2>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>
+<!-- End Teaser -->
+
+
+<!-- Begin Abstract -->
+<section class="section">
+  <div class="container is-max-desktop">
+    <div class="columns is-centered has-text-centered">
+      <div class="column is-four-fifths">
+        <h2 class="title is-3">Abstract</h2>
+        <div class="content has-text-justified">
+          <p>
+            Text-to-image diffusion models can personalize a single subject with high fidelity, but they remain unreliable when several reference subjects and wearable objects must coexist in one image. The main failure modes are <i>identity bleeding</i>, where visual features of different references mix through self-attention, and <i>attribute leakage</i>, where accessories or attributes are attached to the wrong subject through unconstrained cross-attention.
+          </p>
+          <p>
+            We present <b>MSO-Diff</b>, a simple tuning-free attention-routing framework that jointly separates reference identity flow and subject-object token binding. Its Multi-Object-Subject Attention Module (<b>MOSAM</b>) combines two inference-time interventions: Multi-Object-Subject Self-Attention (<b>MOSSA</b>), which routes reference key-value features only to their assigned target boxes using a hard spatial logit mask, and Token Group Cross-Attention (<b>TGCA</b>), which binds subject and attribute token groups to the same spatial region through local boosting and out-of-region suppression. On a controlled multi-concept benchmark, MSO-Diff improves identity preservation and spatial grounding over tuning-based and tuning-free baselines while retaining competitive text alignment. Qualitative results further show that the proposed routing reduces cross-subject feature mixing and accessory swaps in challenging multi-subject multi-object prompts.
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+<!-- End Abstract -->
+
+
+<!-- Begin Method Overview -->
+<section class="section">
+  <div class="container is-max-desktop">
+    <div class="columns is-centered has-text-centered">
+      <div class="column is-four-fifths">
+        <h2 class="title is-3">Method Overview</h2>
+        <img src="./assets/figs/MSO-Diff-Architecture.png" id="framework" alt="MSO-Diff Architecture"><br>
+        <div class="content has-text-justified">
+          <p>
+            Given $N$ reference images $\{I_i\}_{i=1}^N$, concept masks $\{M_i\}_{i=1}^N$, target bounding boxes $\{B_i\}_{i=1}^N$, token groups $\mathcal{G}$, and a target prompt $P$, <b>MSO-Diff</b> synthesizes a personalized composition $\hat{x}$ without any parameter tuning. (a) Users specify spatial layout boxes $B_i$ and subject-attribute token groups $\mathcal{G}$. (b) Denoising proceeds along two parallel paths: <i>1)</i> the reference feature extraction path $\epsilon_\theta^{\text{ref}}$ and <i>2)</i> the target composition path modified with <b>MOSAM</b> in the six deepest decoder blocks $\Psi = \{10..15\}$.
+          </p>
+          <p>
+            (c) <b>Multi-Object-Subject Self-Attention (MOSSA):</b> Reference keys and values are concatenated into $K_{\text{cat}}, V_{\text{cat}}$ while reference queries are discarded. A pre-Softmax spatial logit mask $P(x,y) \in \{0, \gamma_{\text{hard}}\}$ with $\gamma_{\text{hard}} = -10^9$ blocks out-of-box reference attention:
+            $$ \text{Attention}(Q_{\text{tgt}}, K_{\text{cat}}, V_{\text{cat}}) = \text{Softmax}\!\left( M_w \odot \frac{Q_{\text{tgt}} K_{\text{cat}}^T}{\sqrt{d}} + P \right) V_{\text{cat}} $$
+            (d) <b>Token Group Cross-Attention (TGCA):</b> Subject nouns and their wearable attribute tokens $\mathcal{G} = \{(g_j, B_{k_j})\}$ are boosted inside their target box ($\beta_j \ge 0$) and suppressed outside ($\gamma_{\text{hard}} = -10^9$) while global context tokens remain unconstrained:
+            $$ \text{CrossAttention}(Q, K_{\text{text}}, V_{\text{text}}) = \text{Softmax}\!\left( \frac{Q K_{\text{text}}^T}{\sqrt{d}} + P_{\text{text}} \right) V_{\text{text}} $$
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+<!-- End Method Overview -->
+
+
+<!-- Begin Qualitative Comparison -->
+<section class="section">
+  <div class="container is-max-desktop">
+    <div class="columns is-centered has-text-centered">
+      <div class="column is-four-fifths">
+        <h2 class="title is-3">Qualitative Comparison</h2>
+        <div class="qual-grid" style="margin-top: 16px;">
+          <div class="has-text-weight-bold has-text-left">Target Prompt</div>
+          <div class="has-text-weight-bold">References</div>
+          <div class="has-text-weight-bold has-text-link">Ours</div>
+          <div class="has-text-weight-bold">FastComposer</div>
+          <div class="has-text-weight-bold">MS-Diffusion</div>
+          <div class="has-text-weight-bold">FreeCustom</div>
+          <div class="has-text-weight-bold">MIP-Adapter</div>
+
+          <div class="has-text-left">A man wearing a hat.</div>
+          <img src="./assets/figs/ref_1.png" class="ref-img" alt="Ref 1">
+          <img src="./assets/figs/ours_1.png" class="ours-border" alt="Ours 1">
+          <img src="./assets/figs/fc_1.png" alt="FastComposer 1">
+          <img src="./assets/figs/msd_1.png" alt="MS-Diffusion 1">
+          <img src="./assets/figs/free_1.png" alt="FreeCustom 1">
+          <img src="./assets/figs/mip_1.png" alt="MIP-Adapter 1">
+
+          <div class="has-text-left">A photo of a man and a woman.</div>
+          <img src="./assets/figs/ref_2.png" class="ref-img" alt="Ref 2">
+          <img src="./assets/figs/ours_2.png" class="ours-border" alt="Ours 2">
+          <img src="./assets/figs/fc_2.png" alt="FastComposer 2">
+          <img src="./assets/figs/msd_2.png" alt="MS-Diffusion 2">
+          <img src="./assets/figs/free_2.png" alt="FreeCustom 2">
+          <img src="./assets/figs/mip_2.png" alt="MIP-Adapter 2">
+
+          <div class="has-text-left">A man wearing a scarf, a woman wearing a hat.</div>
+          <img src="./assets/figs/ref_3.png" class="ref-img" alt="Ref 3">
+          <img src="./assets/figs/ours_3.png" class="ours-border" alt="Ours 3">
+          <img src="./assets/figs/fc_3.png" alt="FastComposer 3">
+          <img src="./assets/figs/msd_3.png" alt="MS-Diffusion 3">
+          <img src="./assets/figs/free_3.png" alt="FreeCustom 3">
+          <div>&ndash;</div>
+        </div>
+        <div class="content has-text-centered" style="margin-top: 12px;">
+          <p>
+            Comparisons across Single-Subject Single-Object (SSSO), Multi-Subject (MS), and Multi-Subject Multi-Object (MSMO) scenarios.
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+<!-- End Qualitative Comparison -->
+
+
+<!-- Begin Quantitative Comparison -->
+<section class="section">
+  <div class="container is-max-desktop">
+    <div class="columns is-centered has-text-centered">
+      <div class="column is-four-fifths">
+        <h2 class="title is-3">Quantitative Comparison</h2>
+        <div class="content has-text-justified">
+          <p class="has-text-centered">
+            <b>Multi-Subject Multi-Object (MSMO)</b> &mdash; 20 scenarios (incl. 10 counterfactual accessory swaps) &times; 5 seeds.
+          </p>
+          <table class="table is-bordered is-striped is-narrow is-fullwidth results-table">
+            <thead>
+              <tr>
+                <th>Method</th>
+                <th>CLIP-I &uarr;</th>
+                <th>DINOv2 &uarr;</th>
+                <th>CLIP-T &uarr;</th>
+                <th>IoU<sub>tgt</sub> &uarr;</th>
+                <th>ArcFace &uarr;</th>
+                <th>FDF &darr;</th>
+                <th>LBS &uarr;</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr class="ours-row">
+                <td>MSO-Diff (Ours)</td>
+                <td><u>0.649</u></td>
+                <td><b>0.471</b></td>
+                <td><u>0.234</u></td>
+                <td><b>0.944</b></td>
+                <td><b>0.477</b></td>
+                <td><b>0.010</b></td>
+                <td><b>0.176</b></td>
+              </tr>
+              <tr>
+                <td>FreeCustom</td>
+                <td>0.588</td>
+                <td>0.332</td>
+                <td>0.202</td>
+                <td>0.000</td>
+                <td><u>0.162</u></td>
+                <td>0.050</td>
+                <td>0.000</td>
+              </tr>
+              <tr>
+                <td>FastComposer</td>
+                <td>0.634</td>
+                <td>0.303</td>
+                <td>0.224</td>
+                <td>0.190</td>
+                <td>0.165</td>
+                <td><u>0.060</u></td>
+                <td>0.047</td>
+              </tr>
+              <tr>
+                <td>MS-Diffusion</td>
+                <td><b>0.659</b></td>
+                <td><u>0.343</u></td>
+                <td><b>0.257</b></td>
+                <td><u>0.260</u></td>
+                <td>0.078</td>
+                <td>0.194</td>
+                <td><u>0.078</u></td>
+              </tr>
+            </tbody>
+          </table>
+
+          <p class="has-text-centered">
+            <b>Multi-Subject Only (MS)</b> &mdash; 10 scenarios &times; 5 seeds (+21.4% DINOv2 over MS-Diffusion).
+          </p>
+          <table class="table is-bordered is-striped is-narrow is-fullwidth results-table">
+            <thead>
+              <tr>
+                <th>Method</th>
+                <th>CLIP-I &uarr;</th>
+                <th>DINOv2 &uarr;</th>
+                <th>CLIP-T &uarr;</th>
+                <th>IoU<sub>tgt</sub> &uarr;</th>
+                <th>ArcFace &uarr;</th>
+                <th>FDF &darr;</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr class="ours-row">
+                <td>MSO-Diff (Ours)</td>
+                <td>0.725</td>
+                <td><b>0.716</b></td>
+                <td><b>0.230</b></td>
+                <td><b>0.659</b></td>
+                <td><b>0.519</b></td>
+                <td><b>0.000</b></td>
+              </tr>
+              <tr>
+                <td>FreeCustom</td>
+                <td>0.585</td>
+                <td>0.448</td>
+                <td>0.214</td>
+                <td>0.253</td>
+                <td>0.122</td>
+                <td>0.040</td>
+              </tr>
+              <tr>
+                <td>FastComposer</td>
+                <td>0.716</td>
+                <td>0.518</td>
+                <td>0.214</td>
+                <td>0.447</td>
+                <td><u>0.246</u></td>
+                <td><b>0.000</b></td>
+              </tr>
+              <tr>
+                <td>MIP-Adapter</td>
+                <td><u>0.730</u></td>
+                <td>0.505</td>
+                <td>0.163</td>
+                <td>0.178</td>
+                <td>0.087</td>
+                <td>0.594</td>
+              </tr>
+              <tr>
+                <td>MS-Diffusion</td>
+                <td><b>0.746</b></td>
+                <td><u>0.590</u></td>
+                <td><u>0.225</u></td>
+                <td><u>0.622</u></td>
+                <td>0.204</td>
+                <td>0.078</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+<!-- End Quantitative Comparison -->
+
+
+<!-- Begin Ablation Study -->
+<section class="section">
+  <div class="container is-max-desktop">
+    <div class="columns is-centered has-text-centered">
+      <div class="column is-four-fifths">
+        <h2 class="title is-3">Ablation Study</h2>
+        <div class="ablation-grid" style="margin-top: 16px; margin-bottom: 16px;">
+          <div></div>
+          <div class="has-text-weight-bold has-text-link">Full Method (Ours)</div>
+          <div class="has-text-weight-bold">w/o TGCA</div>
+          <div class="has-text-weight-bold">w/o MOSSA</div>
+          <div class="has-text-weight-bold">Vanilla Baseline</div>
+
+          <div class="has-text-weight-bold">SSSO</div>
+          <img src="./assets/figs/ablation_ssso_full.png" class="ours-border" alt="SSSO Full">
+          <img src="./assets/figs/ablation_ssso_notgca.png" alt="SSSO w/o TGCA">
+          <img src="./assets/figs/ablation_ssso_nomossa.png" alt="SSSO w/o MOSSA">
+          <img src="./assets/figs/ablation_ssso_vanilla.png" alt="SSSO Vanilla">
+
+          <div class="has-text-weight-bold">MSMO</div>
+          <img src="./assets/figs/ablation_msmo_full.png" class="ours-border" alt="MSMO Full">
+          <img src="./assets/figs/ablation_msmo_notgca.png" alt="MSMO w/o TGCA">
+          <img src="./assets/figs/ablation_msmo_nomossa.png" alt="MSMO w/o MOSSA">
+          <img src="./assets/figs/ablation_msmo_vanilla.png" alt="MSMO Vanilla">
+        </div>
+        <div class="content has-text-justified">
+          <p>
+            MOSSA and TGCA provide orthogonal improvements: disabling MOSSA causes severe identity bleeding (DINOv2 drops from <b>0.471</b> to 0.336 on MSMO as both subjects inherit the male identity), whereas disabling TGCA collapses localized object-to-subject binding (LBS drops from <b>0.176</b> to 0.048).
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+<!-- End Ablation Study -->
+
+
+<section class="section" id="BibTeX">
+  <div class="container is-max-desktop content">
+    <h2 class="title">BibTeX</h2>
+    <pre><code>@inproceedings{fauzi2026msodiff,
+  title={MSO-Diff: Tuning-Free Controlled Multi-Subject and Multi-Object Personalization in Text-to-Image Diffusion Models},
+  author={Fauzi, Muhammad Rifqi and Yudistira, Novanto and Setyawan, Gembong Edhi and Nakashima, Yuta},
+  booktitle={Proceedings of the Asian Conference on Computer Vision (ACCV)},
+  year={2026}
+}</code></pre>
+  </div>
+</section>
+
+
+<footer class="footer">
+  <div class="container">
+    <div class="content has-text-centered">
+      <a class="icon-link" href="./assets/MSO-Diff_ACCV2026_Paper.pdf" target="_blank">
+        <i class="fas fa-file-pdf"></i>
+      </a>
+      <a class="icon-link" href="https://github.com/MRifqiFz/MSO-Diff" target="_blank">
+        <i class="fab fa-github"></i>
+      </a>
+    </div>
+    <div class="columns is-centered">
+      <div class="column is-8">
+        <div class="content has-text-centered">
+          <p>
+            This website was modified from <a href="https://github.com/nerfies/nerfies.github.io" target="_blank">Nerfies</a> and <a href="https://aim-uofa.github.io/FreeCustom/" target="_blank">FreeCustom</a>. We appreciate for sharing this template!
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+</footer>
+
+</body>
+</html>
