@@ -159,4 +159,4 @@ If you find **MSO-Diff** useful in your research, please consider citing our pap
 
 ## Acknowledgements
 
-This project builds upon insights and open-source foundations from [FreeCustom](https://aim-uofa.github.io/FreeCustom/), [Stable Diffusion](https://github.com/CompVis/stable-diffusion), and the project page template from [Nerfies](https://github.com/nerfies/nerfies.github.io).
+This project builds upon insights and open-source foundations from [FreeCustom](https://aim-uofa.github.io/FreeCustom/), [ToMe](https://github.com/hutaiHang/ToMe), [Stable Diffusion](https://github.com/CompVis/stable-diffusion), and the project page template from [Nerfies](https://github.com/nerfies/nerfies.github.io).
